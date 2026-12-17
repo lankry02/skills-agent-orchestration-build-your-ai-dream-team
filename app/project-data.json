@@ -1,0 +1,58 @@
+{
+  "projects": [
+    {
+      "name": "Mobile App Redesign",
+      "owner": "Sarah Chen",
+      "status": "On Track",
+      "recentActivity": "Completed wireframe review with stakeholders",
+      "priority": "High",
+      "summary": "Q4 redesign to modernize iOS and Android interfaces",
+      "updated": "2026-12-16"
+    },
+    {
+      "name": "API v2 Migration",
+      "owner": "Marcus Johnson",
+      "status": "At Risk",
+      "recentActivity": "Encountered performance issues during load testing",
+      "priority": "High",
+      "summary": "Moving backend services to new REST architecture",
+      "updated": "2026-12-15"
+    },
+    {
+      "name": "Documentation Site",
+      "owner": "Emma Rodriguez",
+      "status": "Completed",
+      "recentActivity": "Launched new developer documentation portal",
+      "priority": "Medium",
+      "summary": "Centralized knowledge base for API and SDK reference",
+      "updated": "2026-12-10"
+    },
+    {
+      "name": "Security Audit",
+      "owner": "David Kim",
+      "status": "Blocked",
+      "recentActivity": "Waiting for third-party vulnerability assessment report",
+      "priority": "High",
+      "summary": "Annual compliance and penetration testing",
+      "updated": "2026-12-14"
+    },
+    {
+      "name": "Dashboard Analytics",
+      "owner": "Lisa Martinez",
+      "status": "On Track",
+      "recentActivity": "Integrated new real-time metrics collection",
+      "priority": "Medium",
+      "summary": "Enhanced team analytics and reporting dashboard",
+      "updated": "2026-12-17"
+    },
+    {
+      "name": "Legacy System Cleanup",
+      "owner": "James Wilson",
+      "status": "At Risk",
+      "recentActivity": "Database migration delayed due to data inconsistencies",
+      "priority": "Low",
+      "summary": "Deprecating old payment processing system",
+      "updated": "2026-12-12"
+    }
+  ]
+}

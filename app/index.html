@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard__header">
+      <h1 class="dashboard__title">Project Pulse</h1>
+      <p class="dashboard__subtitle">Team project status at a glance</p>
+    </header>
+
+    <section class="dashboard__summary" aria-label="Status summary">
+      <!-- Summary stats will be inserted here -->
+    </section>
+
+    <p class="dashboard__message" role="status" aria-live="polite">Loading projects…</p>
+
+    <section class="project-grid" aria-label="Projects">
+      <!-- Project cards will be inserted here -->
+    </section>
+  </main>
+
+  <noscript>
+    <p>This dashboard requires JavaScript to display project data.</p>
+  </noscript>
+
+  <script>
+    const dashboard = document.querySelector('.dashboard');
+    const messageEl = dashboard.querySelector('.dashboard__message');
+    const summaryEl = dashboard.querySelector('.dashboard__summary');
+    const gridEl = dashboard.querySelector('.project-grid');
+
+    // Helper function to convert values to slug format
+    function toSlug(value) {
+      if (!value) return 'unknown';
+      return String(value).trim().toLowerCase().replace(/\s+/g, '-');
+    }
+
+    // Show loading message
+    messageEl.textContent = 'Loading projects…';
+
+    // Fetch and render projects
+    fetch('project-data.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: Could not load project-data.json`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Validate data structure
+        if (!data || typeof data !== 'object' || !Array.isArray(data.projects)) {
+          throw new Error('Invalid data format: expected { projects: [...] }');
+        }
+
+        const projects = data.projects;
+
+        if (projects.length === 0) {
+          messageEl.textContent = 'No projects yet.';
+          messageEl.className = 'dashboard__message';
+          return;
+        }
+
+        // Build summary stats
+        const summary = {
+          total: projects.length,
+          'on-track': 0,
+          'at-risk': 0,
+          'blocked': 0,
+          'completed': 0
+        };
+
+        projects.forEach(project => {
+          const statusSlug = toSlug(project.status);
+          if (summary.hasOwnProperty(statusSlug)) {
+            summary[statusSlug]++;
+          }
+        });
+
+        // Clear and rebuild summary section
+        summaryEl.innerHTML = '';
+
+        // Add total stat
+        const totalStat = document.createElement('div');
+        totalStat.className = 'summary-stat';
+        const totalValue = document.createElement('span');
+        totalValue.className = 'summary-stat__value';
+        totalValue.textContent = summary.total;
+        const totalLabel = document.createElement('span');
+        totalLabel.className = 'summary-stat__label';
+        totalLabel.textContent = 'Total';
+        totalStat.appendChild(totalValue);
+        totalStat.appendChild(totalLabel);
+        summaryEl.appendChild(totalStat);
+
+        // Add status-specific stats
+        const statusLabels = {
+          'on-track': 'On Track',
+          'at-risk': 'At Risk',
+          'blocked': 'Blocked',
+          'completed': 'Completed'
+        };
+
+        Object.entries(statusLabels).forEach(([statusSlug, statusLabel]) => {
+          const stat = document.createElement('div');
+          stat.className = 'summary-stat';
+          const value = document.createElement('span');
+          value.className = 'summary-stat__value';
+          value.textContent = summary[statusSlug];
+          const label = document.createElement('span');
+          label.className = 'summary-stat__label';
+          label.textContent = statusLabel;
+          stat.appendChild(value);
+          stat.appendChild(label);
+          summaryEl.appendChild(stat);
+        });
+
+        // Clear and rebuild project grid
+        gridEl.innerHTML = '';
+
+        projects.forEach(project => {
+          const statusSlug = toSlug(project.status);
+          const prioritySlug = toSlug(project.priority);
+
+          // Create project card article
+          const card = document.createElement('article');
+          card.className = `project-card project-card--${statusSlug}`;
+
+          // Card header with title and status badge
+          const header = document.createElement('header');
+          header.className = 'project-card__header';
+
+          const title = document.createElement('h2');
+          title.className = 'project-card__name';
+          title.textContent = project.name || 'Untitled Project';
+
+          const statusBadge = document.createElement('span');
+          statusBadge.className = `badge badge--status-${statusSlug}`;
+          statusBadge.textContent = project.status || 'Unknown';
+
+          header.appendChild(title);
+          header.appendChild(statusBadge);
+          card.appendChild(header);
+
+          // Optional summary
+          if (project.summary) {
+            const summary = document.createElement('p');
+            summary.className = 'project-card__summary';
+            summary.textContent = project.summary;
+            card.appendChild(summary);
+          }
+
+          // Metadata section
+          const meta = document.createElement('dl');
+          meta.className = 'project-card__meta';
+
+          // Owner
+          const ownerDt = document.createElement('dt');
+          ownerDt.textContent = 'Owner';
+          const ownerDd = document.createElement('dd');
+          ownerDd.className = 'project-card__owner';
+          ownerDd.textContent = project.owner || 'Unknown owner';
+          meta.appendChild(ownerDt);
+          meta.appendChild(ownerDd);
+
+          // Priority
+          const priorityDt = document.createElement('dt');
+          priorityDt.textContent = 'Priority';
+          const priorityDd = document.createElement('dd');
+          const priorityBadge = document.createElement('span');
+          priorityBadge.className = `badge badge--priority-${prioritySlug}`;
+          priorityBadge.textContent = project.priority || 'Not set';
+          priorityDd.appendChild(priorityBadge);
+          meta.appendChild(priorityDt);
+          meta.appendChild(priorityDd);
+
+          // Recent activity
+          const activityDt = document.createElement('dt');
+          activityDt.textContent = 'Recent activity';
+          const activityDd = document.createElement('dd');
+          activityDd.className = 'project-card__activity';
+          activityDd.textContent = project.recentActivity || 'No recent activity';
+          meta.appendChild(activityDt);
+          meta.appendChild(activityDd);
+
+          card.appendChild(meta);
+
+          // Optional footer with updated date
+          if (project.updated) {
+            const footer = document.createElement('footer');
+            footer.className = 'project-card__footer';
+            footer.textContent = `Updated ${project.updated}`;
+            card.appendChild(footer);
+          }
+
+          gridEl.appendChild(card);
+        });
+
+        // Hide message once cards are rendered
+        messageEl.style.display = 'none';
+      })
+      .catch(error => {
+        // Handle errors
+        const isFileProtocol = window.location.protocol === 'file:';
+        let errorMessage = '';
+
+        if (isFileProtocol) {
+          errorMessage = 'Cannot load project-data.json from file://. Start the dashboard with "Run Project Pulse Dashboard".';
+        } else if (error.message.includes('HTTP')) {
+          errorMessage = error.message;
+        } else if (error instanceof SyntaxError) {
+          errorMessage = 'Couldn\'t parse project-data.json. Check its format.';
+        } else {
+          errorMessage = error.message || 'Failed to load projects. Please try again.';
+        }
+
+        messageEl.textContent = errorMessage;
+        messageEl.className = 'dashboard__message dashboard__message--error';
+        console.error('Project Pulse error:', error);
+      });
+  </script>
+</body>
+</html>
